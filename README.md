@@ -2,7 +2,7 @@
 
 React test project. This is a simple project for trying out react native development.
 
-This was written using node v22.22.0 and npm. To run, try the following:
+This was written using node v24.11.0 and npm. To run, try the following:
 
 ```
 npm start
