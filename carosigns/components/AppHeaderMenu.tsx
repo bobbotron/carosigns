@@ -42,10 +42,7 @@ export default function AppHeaderMenu() {
       {visible && (
         <Portal>
           <Pressable
-            style={[
-              StyleSheet.absoluteFill,
-              { width: "100%", height: "100%" },
-            ]}
+            style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]}
             onPress={closeMenu}
           />
         </Portal>

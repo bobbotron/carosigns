@@ -52,11 +52,7 @@ describe("selectNextPracticeSign", () => {
     };
     const pool = [sign120];
 
-    const next = selectNextPracticeSign(
-      pool,
-      signWithMissingRestriction,
-      pool
-    );
+    const next = selectNextPracticeSign(pool, signWithMissingRestriction, pool);
     expect(next).toEqual(sign120);
   });
 
