@@ -1,21 +1,24 @@
 import React, { Fragment } from "react";
-import PropTypes from "prop-types";
 import { View, StyleSheet } from "react-native";
 import { Button } from "react-native-paper";
 import StreamHeading from "./StreamHeading";
+import { Level } from "../types/Sign";
 
-export default function MainList(props) {
+interface MainListProps {
+  levels: Level[];
+  levelListener: (level: Level) => void;
+}
+
+export default function MainList({ levels, levelListener }: MainListProps) {
   const styles = StyleSheet.create({
     container: {},
     button: {
       marginTop: 10,
       marginBottom: 0,
-      fontSize: 20,
     },
     workingButton: {
       marginTop: 10,
       marginBottom: 0,
-      fontSize: 20,
       backgroundColor: "rgb(80, 140, 200)",
     },
     buttonLabel: {
@@ -29,7 +32,7 @@ export default function MainList(props) {
     },
   });
 
-  const t = props.levels.map((n) => (
+  const t = levels.map((n) => (
     <Fragment key={n.name}>
       {n.type === "stream" && <StreamHeading key={n.name} stream={n} />}
       {(n.type === "normal" || n.type === "working") && (
@@ -38,7 +41,7 @@ export default function MainList(props) {
           style={n.type === "normal" ? styles.button : styles.workingButton}
           labelStyle={styles.buttonLabel}
           mode="contained"
-          onPress={() => props.levelListener(n)}
+          onPress={() => levelListener(n)}
         >
           {n.name}
         </Button>
@@ -52,8 +55,3 @@ export default function MainList(props) {
     </View>
   );
 }
-
-MainList.propTypes = {
-  levels: PropTypes.array.isRequired,
-  levelListener: PropTypes.func.isRequired,
-};

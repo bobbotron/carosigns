@@ -12,7 +12,7 @@ import Level from "./components/Level";
 import SignsDB from "./data/SignDb";
 import PracticeMode from "./components/PracticeMode";
 import HandbookTextLink from "./components/HandbookTextLink";
-import { useSelector, useDispatch } from "react-redux";
+import { useAppDispatch, useAppSelector } from "./redux/hooks";
 import AppHeader from "./components/AppHeader";
 import SearchResults from "./components/SearchResults";
 import { setSearchText, setSelectedLevel } from "./redux/appSlice";
@@ -21,11 +21,11 @@ import { Level as LevelType } from "./types/Sign";
 export default function AppController(): React.JSX.Element {
   const window = useWindowDimensions();
 
-  const { selectedLevel, searchText, practiceMode } = useSelector(
-    (state: any) => state.app
+  const { selectedLevel, searchText, practiceMode } = useAppSelector(
+    (state) => state.app
   );
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const styles = StyleSheet.create({
     searchbar: {

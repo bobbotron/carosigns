@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import React, { useState } from "react";
 import {
   Image,
@@ -15,59 +14,65 @@ import theme from "../Theme";
 import DropDownPicker from "react-native-dropdown-picker";
 import _ from "lodash";
 import ImageShim from "../utils/ImageShim";
+import { Deductions, Sign, WorkingLevelKey } from "../types/Sign";
 
-export default function SignDetail(props) {
+interface SignDetailProps {
+  sign: Sign;
+}
+
+export default function SignDetail({ sign }: SignDetailProps) {
   const window = useWindowDimensions();
   const [signDetailState, setSignDetailState] = useState("description");
-  const isNormalSign = props.sign.signType === "normal";
-  const isWorkingSign = props.sign.signType === "working";
-  const workingStates = [
+  const isNormalSign = sign.signType === "normal";
+  const isWorkingSign = sign.signType === "working";
+  const workingStates: { label: string; value: WorkingLevelKey }[] = [
     { label: "Rookie", value: "rookie" },
     { label: "Elite", value: "elite" },
     { label: "Expert", value: "expert" },
   ];
   const [open, setOpen] = useState(false);
-  const [workingLevelState, setWorkingLevelState] = useState("rookie");
+  const [workingLevelState, setWorkingLevelState] =
+    useState<WorkingLevelKey>("rookie");
+  const currentWorkingLevel = sign.levels?.[workingLevelState];
+
   const description = isNormalSign
-    ? props.sign.description
-    : props.sign.levels[workingLevelState].procedure;
+    ? sign.description
+    : currentWorkingLevel?.procedure;
 
   const hasDescriptionDetail = isNormalSign
-    ? props.sign.tips !== undefined
-    : props.sign.levels[workingLevelState].passRequirements !== undefined;
+    ? sign.tips !== undefined
+    : currentWorkingLevel?.passRequirements !== undefined;
 
   ImageShim();
 
   const layoutImage =
     isWorkingSign &&
-    props.sign.levels !== undefined &&
-    !_.isEmpty(props.sign.levels[workingLevelState].layoutImages)
-      ? Image.resolveAssetSource(
-          props.sign.levels[workingLevelState].layoutImages[0]
-        )
+    currentWorkingLevel?.layoutImages &&
+    !_.isEmpty(currentWorkingLevel.layoutImages)
+      ? Image.resolveAssetSource(currentWorkingLevel.layoutImages[0])
       : undefined;
   const layoutImageRatio =
-    layoutImage === undefined ? 1 : layoutImage.height / layoutImage.width;
+    layoutImage?.height && layoutImage?.width
+      ? layoutImage.height / layoutImage.width
+      : 1;
 
   const logoImage =
-    props.sign.icon === undefined
-      ? undefined
-      : Image.resolveAssetSource(props.sign.icon);
+    sign.icon === undefined ? undefined : Image.resolveAssetSource(sign.icon);
   const logoImageRatio =
-    logoImage === undefined ? 1 : logoImage.height / logoImage.width;
+    logoImage?.height && logoImage?.width
+      ? logoImage.height / logoImage.width
+      : 1;
 
   const procedureImage =
     isWorkingSign &&
-    props.sign.levels !== undefined &&
-    !_.isEmpty(props.sign.levels[workingLevelState].procedureImages)
-      ? Image.resolveAssetSource(
-          props.sign.levels[workingLevelState].procedureImages[0]
-        )
+    currentWorkingLevel?.procedureImages &&
+    !_.isEmpty(currentWorkingLevel.procedureImages)
+      ? Image.resolveAssetSource(currentWorkingLevel.procedureImages[0])
       : undefined;
   const procedureImageRatio =
-    procedureImage === undefined
-      ? 1
-      : procedureImage.height / procedureImage.width;
+    procedureImage?.height && procedureImage?.width
+      ? procedureImage.height / procedureImage.width
+      : 1;
 
   const styles = StyleSheet.create({
     logo: {
@@ -137,18 +142,17 @@ export default function SignDetail(props) {
     },
   });
 
-  const passRequirementsToHTML = (requirements) =>
+  const passRequirementsToHTML = (requirements: string[]): string =>
     requirements.map((x) => " ✓ " + x + "<br/>").join("");
   const contentWidth = window.width;
+  const workingStateLabel =
+    workingStates.find((x) => x.value === workingLevelState)?.label ?? "";
 
   const DescriptionComponent = () => (
     <View style={styles.routes}>
       <Text style={styles.descriptionName}>
-        {props.sign.title}
-        {isWorkingSign
-          ? " - " +
-            workingStates.find((x) => x.value === workingLevelState).label
-          : ""}
+        {sign.title}
+        {isWorkingSign ? " - " + workingStateLabel : ""}
       </Text>
       <Text> </Text>
       {description !== undefined &&
@@ -168,11 +172,11 @@ export default function SignDetail(props) {
         </>
       )}
       {isWorkingSign &&
-        props.sign.levels !== undefined &&
-        !_.isEmpty(props.sign.levels[workingLevelState].procedureImages) && (
+        currentWorkingLevel?.procedureImages &&
+        !_.isEmpty(currentWorkingLevel.procedureImages) && (
           <>
             <Image
-              source={props.sign.levels[workingLevelState].procedureImages[0]}
+              source={currentWorkingLevel.procedureImages[0]}
               style={styles.procedureLayout}
             />
           </>
@@ -209,9 +213,9 @@ export default function SignDetail(props) {
                   contentWidth={contentWidth}
                   source={{
                     html: isNormalSign
-                      ? props.sign.tips
+                      ? sign.tips ?? ""
                       : passRequirementsToHTML(
-                          props.sign.levels[workingLevelState].passRequirements
+                          currentWorkingLevel?.passRequirements ?? []
                         ),
                   }}
                 />
@@ -223,11 +227,11 @@ export default function SignDetail(props) {
     </View>
   );
 
-  const generateDeductions = (d) => {
+  const generateDeductions = (d: Deductions | undefined): string => {
     if (d === undefined) {
       return "";
     }
-    const toBullets = (x) => "• " + x + "<br/>\n";
+    const toBullets = (x: string) => "• " + x + "<br/>\n";
     let r = "";
     if (d.minor !== undefined && d.minor.length > 0) {
       r +=
@@ -249,6 +253,7 @@ export default function SignDetail(props) {
     }
     return r;
   };
+
   const FaultComponent = () => (
     <View style={styles.routes}>
       {isNormalSign && (
@@ -256,13 +261,13 @@ export default function SignDetail(props) {
           <Text style={styles.deductionHeader}>
             Common deductions for this sign include:
           </Text>
-          {props.sign.deductions && (
+          {sign.deductions && (
             <HtmlRenderer
               key="faultHtml"
               contentWidth={contentWidth}
               style={styles.html}
               source={{
-                html: generateDeductions(props.sign.deductions),
+                html: generateDeductions(sign.deductions),
               }}
             />
           )}
@@ -275,33 +280,32 @@ export default function SignDetail(props) {
       {isWorkingSign && (
         <>
           <Text style={styles.descriptionName}>
-            {props.sign.title}
-            {isWorkingSign
-              ? " - " +
-                workingStates.find((x) => x.value === workingLevelState).label
-              : ""}
+            {sign.title}
+            {isWorkingSign ? " - " + workingStateLabel : ""}
           </Text>
-          {!_.isEmpty(props.sign.levels[workingLevelState].layout) && (
-            <>
-              <HtmlRenderer
-                key="layout"
-                contentWidth={window.width}
-                source={{
-                  html: props.sign.levels[workingLevelState].layout,
-                }}
-              />
-            </>
-          )}
-          {!_.isEmpty(props.sign.levels[workingLevelState].layoutImages) && (
-            <>
-              <Image
-                source={props.sign.levels[workingLevelState].layoutImages[0]}
-                style={styles.logoLayout}
-              />
-            </>
-          )}
+          {currentWorkingLevel?.layout &&
+            !_.isEmpty(currentWorkingLevel.layout) && (
+              <>
+                <HtmlRenderer
+                  key="layout"
+                  contentWidth={window.width}
+                  source={{
+                    html: currentWorkingLevel.layout,
+                  }}
+                />
+              </>
+            )}
+          {currentWorkingLevel?.layoutImages &&
+            !_.isEmpty(currentWorkingLevel.layoutImages) && (
+              <>
+                <Image
+                  source={currentWorkingLevel.layoutImages[0]}
+                  style={styles.logoLayout}
+                />
+              </>
+            )}
 
-          {_.isEmpty(props.sign.levels[workingLevelState].layoutImages) && (
+          {_.isEmpty(currentWorkingLevel?.layoutImages) && (
             <>
               <Text>Not set.</Text>
             </>
@@ -313,8 +317,8 @@ export default function SignDetail(props) {
 
   return (
     <View style={styles.selectedSign}>
-      <Image source={props.sign.icon} style={styles.logo} />
-      {props.sign.reward && (
+      <Image source={sign.icon} style={styles.logo} />
+      {sign.reward && (
         <View style={styles.rewardContainer}>
           <MaterialIcons
             name="bone"
@@ -325,7 +329,7 @@ export default function SignDetail(props) {
           <Text style={styles.rewardText}>Reinforcement station</Text>
         </View>
       )}
-      {props.sign.changeSide && (
+      {sign.changeSide && (
         <View style={styles.rewardContainer}>
           <MaterialIcons
             name="swap-horizontal-bold"
@@ -338,7 +342,7 @@ export default function SignDetail(props) {
           </Text>
         </View>
       )}
-      {props.sign.limitedCues && (
+      {sign.limitedCues && (
         <View style={styles.workingContainer}>
           <MaterialIcons
             name="account-voice-off"

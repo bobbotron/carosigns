@@ -13,7 +13,7 @@ const favouritesSlice = createSlice({
   name: "favourites",
   initialState,
   reducers: {
-    setFavourites: (state, action: PayloadAction<any>) => {
+    setFavourites: (state, action: PayloadAction<string[]>) => {
       state.favourites = action.payload;
     },
     addFavourite: (state, action: PayloadAction<Sign>) => {
@@ -25,7 +25,7 @@ const favouritesSlice = createSlice({
 
       saveToAsyncStorage(state.favourites);
     },
-    removeFavourite: (state, action: PayloadAction<any>) => {
+    removeFavourite: (state, action: PayloadAction<Sign>) => {
       state.favourites = state.favourites.filter(
         (sign) => sign !== action.payload.name
       );
@@ -47,12 +47,12 @@ const saveToAsyncStorage = async (favourites: string[]) => {
   }
 };
 
-export const loadFromAsyncStorage = async () => {
+export const loadFromAsyncStorage = async (): Promise<string[]> => {
   try {
     const value = await AsyncStorage.getItem("@favourites");
     return value !== null ? value.split(",") : [];
   } catch (error) {
     console.error("Failed to load data from Async Storage:", error);
-    return 0;
+    return [];
   }
 };

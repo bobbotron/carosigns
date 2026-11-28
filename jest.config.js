@@ -1,14 +1,15 @@
 module.exports = {
-  preset: "react-native",
+  preset: "jest-expo",
   setupFilesAfterEnv: ["<rootDir>/jest.setup.js"],
-  testEnvironment: "node",
   transformIgnorePatterns: [
-    "node_modules/(?!((jest-)?react-native|@react-native(-community)?|@react-navigation|react-native-gesture-handler|react-native-reanimated|react-native-screens))",
+    "node_modules/(?!((jest-)?react-native|@react-native(-community)?|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg|react-native-paper))",
   ],
   moduleNameMapper: {
     "^expo$": "<rootDir>/__mocks__/expo.js",
     "^@expo/vector-icons$": "<rootDir>/__mocks__/@expo/vector-icons.js",
-    "^expo/src/winter/.*":
-      "<rootDir>/__mocks__/expo/src/winter/runtime.native.js",
+    "^expo-modules-core$":
+      "<rootDir>/node_modules/expo/node_modules/expo-modules-core",
+    "^expo-modules-core/(.*)$":
+      "<rootDir>/node_modules/expo/node_modules/expo-modules-core/$1",
   },
 };

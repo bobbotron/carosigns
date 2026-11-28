@@ -2,7 +2,7 @@
 
 React test project. This is a simple project for trying out react native development.
 
-This was written using node v18.20.5 and npm. To run, try the following:
+This was written using node v22.22.0 and npm. To run, try the following:
 
 ```
 npm start
@@ -34,4 +34,4 @@ npx eas build -p android
 
 ## Node version
 
-This project expects to be run with node `20.19.4`.
+This project expects to be run with node `22.22.0`.

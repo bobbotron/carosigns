@@ -11,8 +11,11 @@ jest.mock("react-redux", () => ({
 
 // Mock the actions
 jest.mock("../../redux/favouritesSlice", () => ({
-  addFavourite: jest.fn((sign) => ({ type: "ADD_FAV", payload: sign })),
-  removeFavourite: jest.fn((sign) => ({ type: "REMOVE_FAV", payload: sign })),
+  addFavourite: jest.fn((sign: Sign) => ({ type: "ADD_FAV", payload: sign })),
+  removeFavourite: jest.fn((sign: Sign) => ({
+    type: "REMOVE_FAV",
+    payload: sign,
+  })),
 }));
 
 import { useSelector, useDispatch } from "react-redux";
@@ -24,7 +27,7 @@ const mockUseDispatch = useDispatch as jest.MockedFunction<typeof useDispatch>;
 describe("FavAction", () => {
   const mockSign: Sign = {
     name: "Test Sign",
-    icon: "test-icon",
+    icon: { uri: "test-icon" },
     title: "Test Title",
   };
 

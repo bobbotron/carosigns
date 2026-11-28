@@ -9,6 +9,6 @@ export default function useLevelHooks({ signs }: { signs: Sign[] }) {
   return {
     selectedSign,
     showSigns: signs.length === 0,
-    levelSelectFn: (l: any) => dispatch(setSelectedSign(l)),
+    levelSelectFn: (l: Sign) => dispatch(setSelectedSign(l)),
   };
 }

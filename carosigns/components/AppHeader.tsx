@@ -1,26 +1,26 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { BackHandler, Image } from "react-native";
-import { Appbar, Text } from "react-native-paper";
-import { useDispatch, useSelector } from "react-redux";
+import { Appbar } from "react-native-paper";
+import * as Speech from "expo-speech";
 
 import Theme from "../Theme";
 import FavAction from "./FavAction";
 import { running, setupState, viewSign } from "./PracticeMode";
-
-import * as Speech from "expo-speech";
 import {
   setPracticeMode,
   setSelectedLevel,
   setSelectedSign,
 } from "../redux/appSlice";
+import { useAppDispatch, useAppSelector } from "../redux/hooks";
 import AppHeaderMenu from "./AppHeaderMenu";
+import { Sign } from "../types/Sign";
 
 export default function AppHeader() {
-  const { selectedLevel, selectedSign, practiceMode } = useSelector(
+  const { selectedLevel, selectedSign, practiceMode } = useAppSelector(
     (state) => state.app
   );
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   const backButtonListener = () => {
     if (practiceMode.active) {
       if (practiceMode.state === running) {
@@ -39,14 +39,17 @@ export default function AppHeader() {
       }
     }
   };
+
   const appBarTitle =
     selectedLevel === undefined
       ? ""
       : selectedSign === undefined || selectedSign.name === undefined
       ? selectedLevel.name
       : selectedSign.name;
+
   const signLeft = () => {
-    const fc = (f) => f.name === selectedSign.name;
+    if (!selectedLevel || !selectedSign) return;
+    const fc = (f: Sign) => f.name === selectedSign.name;
     const i = selectedLevel.signs.findIndex(fc);
     const si = i === 0 ? selectedLevel.signs.length - 1 : i - 1;
 
@@ -54,16 +57,12 @@ export default function AppHeader() {
   };
 
   const signRight = () => {
-    const fc = (f) => f.name === selectedSign.name;
+    if (!selectedLevel || !selectedSign) return;
+    const fc = (f: Sign) => f.name === selectedSign.name;
     const i = selectedLevel.signs.findIndex(fc);
     const si = i === selectedLevel.signs.length - 1 ? 0 : i + 1;
 
     dispatch(setSelectedSign(selectedLevel.signs[si]));
-  };
-  const [titleHeight, setTitleHeight] = useState(45);
-  const titleLayout = (event) => {
-    var { height } = event.nativeEvent.layout;
-    setTitleHeight(height);
   };
 
   useEffect(() => {
@@ -83,10 +82,7 @@ export default function AppHeader() {
   return (
     <Appbar.Header
       style={{
-        backgroundColor:
-          selectedLevel === undefined
-            ? Theme.colors.background
-            : Theme.colors.background,
+        backgroundColor: Theme.colors.background,
       }}
     >
       {!practiceMode.active && (
@@ -95,9 +91,7 @@ export default function AppHeader() {
             <Appbar.BackAction onPress={backButtonListener} />
           )}
           {selectedSign !== undefined && (
-            <>
-              <Appbar.Action icon="less-than" onPress={signLeft} />
-            </>
+            <Appbar.Action icon="less-than" onPress={signLeft} />
           )}
           {selectedLevel === undefined && (
             <>
@@ -105,32 +99,20 @@ export default function AppHeader() {
                 source={require("../../assets/header-logo.png")}
                 style={{ marginLeft: 5, width: 35 * 5.64, height: 35 }}
               />
-              <Appbar.Content title={<></>} />
+              <Appbar.Content title="" />
             </>
           )}
           {selectedLevel !== undefined && (
             <Appbar.Content
-              onLayout={titleLayout}
               titleStyle={{
                 textAlign: "center",
               }}
-              title={
-                selectedLevel === undefined ? (
-                  <Image
-                    source={require("../../assets/header-logo.png")}
-                    style={{ width: 250, height: titleHeight - 10 }}
-                  />
-                ) : (
-                  <Text>{appBarTitle}</Text>
-                )
-              }
+              title={appBarTitle}
             />
           )}
 
           {selectedSign !== undefined && (
-            <>
-              <Appbar.Action icon="greater-than" onPress={signRight} />
-            </>
+            <Appbar.Action icon="greater-than" onPress={signRight} />
           )}
           {selectedSign !== undefined && <FavAction sign={selectedSign} />}
         </>
@@ -139,16 +121,13 @@ export default function AppHeader() {
         <>
           <Appbar.BackAction onPress={backButtonListener} />
           <Appbar.Content
-            onLayout={titleLayout}
             titleStyle={{
               textAlign: "center",
             }}
             title={
-              <Text>
-                {practiceMode.state === viewSign
-                  ? "Resume Practice"
-                  : "Practice Time"}
-              </Text>
+              practiceMode.state === viewSign
+                ? "Resume Practice"
+                : "Practice Time"
             }
           />
         </>

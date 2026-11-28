@@ -1,21 +1,28 @@
-/* eslint-disable react/prop-types */
 import React from "react";
-import RenderHtml from "react-native-render-html";
-import { useWindowDimensions } from "react-native";
+import RenderHtml, {
+  MixedStyleRecord,
+  RenderHTMLProps,
+} from "react-native-render-html";
+import { StyleProp, useWindowDimensions, ViewStyle } from "react-native";
 import theme from "../Theme";
 
-const defaultTagStyles = {
+const defaultTagStyles: MixedStyleRecord = {
   b: { fontWeight: "bold" },
   strong: { fontWeight: "bold" },
   a: { color: theme.colors.primary, textDecorationLine: "underline" },
 };
 
+export interface HtmlRendererProps
+  extends Omit<RenderHTMLProps, "contentWidth"> {
+  contentWidth?: number;
+  style?: StyleProp<ViewStyle>;
+}
+
 export default function HtmlRenderer({
   source,
   contentWidth,
-  style,
   ...props
-}) {
+}: HtmlRendererProps) {
   const window = useWindowDimensions();
   const width = contentWidth || window.width;
   return (
@@ -23,7 +30,6 @@ export default function HtmlRenderer({
       contentWidth={width}
       source={source}
       tagsStyles={defaultTagStyles}
-      style={style}
       {...props}
     />
   );
