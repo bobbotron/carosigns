@@ -24,6 +24,9 @@ import ImageShim from "../utils/ImageShim";
 import { setPracticeMode } from "../redux/appSlice";
 import { useAppDispatch, useAppSelector } from "../redux/hooks";
 import { PracticeModePhase, Sign } from "../types/Sign";
+import { selectNextPracticeSign } from "../utils/practiceSignSelector";
+
+export { selectNextPracticeSign };
 
 export const setupState: PracticeModePhase = "setup";
 export const viewSign: PracticeModePhase = "viewSign";
@@ -33,10 +36,6 @@ interface RunningState {
   signs: Sign[];
   selectedSign?: Sign;
 }
-
-const getRandomElement = <T,>(list: T[]): T => {
-  return list[Math.floor(Math.random() * list.length)];
-};
 
 export default function PracticeMode() {
   const window = useWindowDimensions();
@@ -48,6 +47,12 @@ export default function PracticeMode() {
   const [excellentChecked, setExcellentChecked] = useState(true);
   const { favourites } = useAppSelector((state) => state.favourites);
   const [favChecked, setFavChecked] = useState(favourites?.length !== 0);
+
+  useEffect(() => {
+    if (favourites.length === 0) {
+      setFavChecked(false);
+    }
+  }, [favourites]);
   const [seconds, setSeconds] = useState(8);
   const [runningState, setRunningState] = useState<RunningState>({ signs: [] });
   const [timerId, setTimerId] = useState<
@@ -145,43 +150,7 @@ export default function PracticeMode() {
   };
 
   const electNextSign = (signs: Sign[], currentSign: Sign | undefined) => {
-    let winningSign: Sign | undefined = undefined;
-    if (
-      currentSign?.practiceNextRestriction &&
-      !_.isEmpty(currentSign.practiceNextRestriction)
-    ) {
-      const candidates = currentSign.practiceNextRestriction;
-      const signID = getRandomElement(candidates);
-      winningSign = signs.find((x) => x.name === signID);
-    } else {
-      let found = false;
-      let attempts = 0;
-      while (!found) {
-        attempts += 1;
-        if (attempts > 20) {
-          winningSign = getRandomElement(signs);
-          break;
-        } else {
-          const candidateSign = getRandomElement(signs);
-          if (!candidateSign.excludeFromPractice) {
-            if (currentSign) {
-              if (
-                _.isEmpty(candidateSign.practiceOnlyAfter) ||
-                candidateSign.practiceOnlyAfter?.includes(currentSign.name)
-              ) {
-                winningSign = candidateSign;
-                found = true;
-              }
-            } else {
-              if (_.isEmpty(candidateSign.practiceOnlyAfter)) {
-                winningSign = candidateSign;
-                found = true;
-              }
-            }
-          }
-        }
-      }
-    }
+    const winningSign = selectNextPracticeSign(signs, currentSign);
 
     setRunningState({
       signs,
@@ -219,13 +188,21 @@ export default function PracticeMode() {
     }
   };
 
+  const getPracticeSigns = () =>
+    SignsDB.Signs.filter((s) => signFilter(s) && !s.excludeFromPractice);
+
   const canStartPractice = () => {
-    return noviceChecked || advancedChecked || excellentChecked || favChecked;
+    const hasLevelSelected =
+      noviceChecked || advancedChecked || excellentChecked || favChecked;
+    if (!hasLevelSelected) {
+      return false;
+    }
+    return getPracticeSigns().some((s) => _.isEmpty(s.practiceOnlyAfter));
   };
 
   const startPractice = () => {
     if (canStartPractice()) {
-      const signs = SignsDB.Signs.filter(signFilter);
+      const signs = getPracticeSigns();
       dispatch(setPracticeMode({ ...practiceMode, state: running }));
       electNextSign(signs, undefined);
     }

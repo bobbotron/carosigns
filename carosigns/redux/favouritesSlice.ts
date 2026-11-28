@@ -50,7 +50,10 @@ const saveToAsyncStorage = async (favourites: string[]) => {
 export const loadFromAsyncStorage = async (): Promise<string[]> => {
   try {
     const value = await AsyncStorage.getItem("@favourites");
-    return value !== null ? value.split(",") : [];
+    if (!value) {
+      return [];
+    }
+    return value.split(",").filter((item) => item.trim().length > 0);
   } catch (error) {
     console.error("Failed to load data from Async Storage:", error);
     return [];

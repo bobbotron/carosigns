@@ -8,6 +8,8 @@ import FavAction from "./FavAction";
 import { running, setupState, viewSign } from "./PracticeMode";
 import {
   setPracticeMode,
+  setSearchSelectedSign,
+  setSearchText,
   setSelectedLevel,
   setSelectedSign,
 } from "../redux/appSlice";
@@ -16,12 +18,16 @@ import AppHeaderMenu from "./AppHeaderMenu";
 import { Sign } from "../types/Sign";
 
 export default function AppHeader() {
-  const { selectedLevel, selectedSign, practiceMode } = useAppSelector(
-    (state) => state.app
-  );
+  const {
+    selectedLevel,
+    selectedSign,
+    practiceMode,
+    searchText,
+    searchSelectedSign,
+  } = useAppSelector((state) => state.app);
 
   const dispatch = useAppDispatch();
-  const backButtonListener = () => {
+  const backButtonListener = (): boolean => {
     if (practiceMode.active) {
       if (practiceMode.state === running) {
         dispatch(setPracticeMode({ active: true, state: setupState }));
@@ -31,13 +37,27 @@ export default function AppHeader() {
       } else {
         dispatch(setPracticeMode({ active: false, state: setupState }));
       }
-    } else {
-      if (selectedSign !== undefined) {
-        dispatch(setSelectedSign(undefined));
-      } else if (selectedLevel !== undefined) {
-        dispatch(setSelectedLevel(undefined));
-      }
+      return true;
     }
+
+    if (selectedSign !== undefined) {
+      dispatch(setSelectedSign(undefined));
+      return true;
+    }
+    if (selectedLevel !== undefined) {
+      dispatch(setSelectedLevel(undefined));
+      return true;
+    }
+    if (searchSelectedSign !== undefined) {
+      dispatch(setSearchSelectedSign(undefined));
+      return true;
+    }
+    if (searchText !== "") {
+      dispatch(setSearchText(""));
+      return true;
+    }
+
+    return false;
   };
 
   const appBarTitle =
@@ -67,8 +87,7 @@ export default function AppHeader() {
 
   useEffect(() => {
     const backAction = () => {
-      backButtonListener();
-      return true;
+      return backButtonListener();
     };
 
     const backHandler = BackHandler.addEventListener(
@@ -77,7 +96,13 @@ export default function AppHeader() {
     );
 
     return () => backHandler.remove();
-  }, [selectedLevel, selectedSign, practiceMode]);
+  }, [
+    selectedLevel,
+    selectedSign,
+    practiceMode,
+    searchText,
+    searchSelectedSign,
+  ]);
 
   return (
     <Appbar.Header

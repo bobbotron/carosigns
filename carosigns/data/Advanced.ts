@@ -362,7 +362,6 @@ const Advanced: Level = {
         minor: [
           "Dog sits more than 45-degrees out of front position",
           "Handler moves their feet during the stationary portion of the front",
-          "",
         ],
         substantial: [
           "Handler takes more than the required number of steps in the 1,2,3 Exercises (3 points for each part of the exercise where extra steps are taken)",
