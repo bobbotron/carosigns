@@ -27,7 +27,7 @@ const Versatility: Level = {
       hideNameOnGrid: true,
       title: "Finish Right",
       description:
-        "• With the dog on the right, the <b>team heels past the Ftart station</b> and timing begins.<br/><br/>",
+        "• With the dog on the right, the <b>team heels past the Start station</b> and timing begins.<br/><br/>",
       tips: "• There is no penalty for crossing the Finish station with the sign on the handler's left side.<br/>",
       deductions: {
         minor: [
@@ -843,7 +843,7 @@ const Versatility: Level = {
     {
       name: "438",
       icon: require("../../assets/slides/438.jpg"),
-      title: "428. Weave Twice",
+      title: "438. Weave Twice",
       description:
         "• While <b>heeling with the dog on the right, the team enters the pattern with the first cone on the team’s left</b>.<br/>• The team <b>weaves continuously through the cones, loops around the end cone and weaves back to the beginning of the pattern</b>.<br/><br/>",
       deductions: {
@@ -939,7 +939,7 @@ const Versatility: Level = {
     {
       name: "443",
       icon: require("../../assets/slides/443.jpg"),
-      title: "434. Diagonal Right",
+      title: "443. Diagonal Right",
       description:
         "• While heeling with the dog on the right, the team makes a <b>diagonal turn to the right</b>.<br/><br/>",
       deductions: {

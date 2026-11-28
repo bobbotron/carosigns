@@ -1,12 +1,12 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { Sign } from "../types/Sign";
+import { Level, PracticeModeState, Sign } from "../types/Sign";
 
 interface AppState {
   selectedSign?: Sign;
-  searchSelectedSign: any;
-  selectedLevel: any;
+  searchSelectedSign?: Sign;
+  selectedLevel?: Level;
   searchText: string;
-  practiceMode: any;
+  practiceMode: PracticeModeState;
 }
 const initialState: AppState = {
   selectedSign: undefined,
@@ -24,16 +24,16 @@ const appSlice = createSlice({
       state.searchText = action.payload;
       state.searchSelectedSign = undefined;
     },
-    setSearchSelectedSign: (state, action: PayloadAction<any>) => {
+    setSearchSelectedSign: (state, action: PayloadAction<Sign | undefined>) => {
       state.searchSelectedSign = action.payload;
     },
-    setSelectedLevel: (state, action: PayloadAction<any>) => {
+    setSelectedLevel: (state, action: PayloadAction<Level | undefined>) => {
       state.selectedLevel = action.payload;
     },
     setSelectedSign: (state, action: PayloadAction<Sign | undefined>) => {
       state.selectedSign = action.payload;
     },
-    setPracticeMode: (state, action: PayloadAction<any>) => {
+    setPracticeMode: (state, action: PayloadAction<PracticeModeState>) => {
       if (action.payload.active) {
         state.searchText = "";
         state.selectedLevel = undefined;

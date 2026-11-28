@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from "react";
-
 import {
   View,
   StyleSheet,
@@ -16,7 +15,6 @@ import {
   Text,
 } from "react-native-paper";
 
-import { useSelector, useDispatch } from "react-redux";
 import SignsDB from "../data/SignDb";
 import * as Speech from "expo-speech";
 import _ from "lodash";
@@ -24,34 +22,49 @@ import PracticeProgressBar from "./PracticeProgressBar";
 import SignDetail from "./SignDetail";
 import ImageShim from "../utils/ImageShim";
 import { setPracticeMode } from "../redux/appSlice";
-export const setupState = "setup";
-export const viewSign = "viewSign";
-export const running = "running";
+import { useAppDispatch, useAppSelector } from "../redux/hooks";
+import { PracticeModePhase, Sign } from "../types/Sign";
+import { selectNextPracticeSign } from "../utils/practiceSignSelector";
 
-const getRandomElement = (list) => {
-  return list[Math.floor(Math.random() * list.length)];
-};
+export { selectNextPracticeSign };
+
+export const setupState: PracticeModePhase = "setup";
+export const viewSign: PracticeModePhase = "viewSign";
+export const running: PracticeModePhase = "running";
+
+interface RunningState {
+  signs: Sign[];
+  selectedSign?: Sign;
+}
 
 export default function PracticeMode() {
   const window = useWindowDimensions();
-  const dispatch = useDispatch();
-  const { practiceMode } = useSelector((state) => state.app);
+  const dispatch = useAppDispatch();
+  const { practiceMode } = useAppSelector((state) => state.app);
   const [isAudioOn, setIsAudioOn] = useState(true);
   const [noviceChecked, setNoviceChecked] = useState(true);
   const [advancedChecked, setAdvancedChecked] = useState(true);
   const [excellentChecked, setExcellentChecked] = useState(true);
-  const { favourites } = useSelector((state) => state.favourites);
+  const { favourites } = useAppSelector((state) => state.favourites);
   const [favChecked, setFavChecked] = useState(favourites?.length !== 0);
+
+  useEffect(() => {
+    if (favourites.length === 0) {
+      setFavChecked(false);
+    }
+  }, [favourites]);
   const [seconds, setSeconds] = useState(8);
-  const [runningState, setRunningState] = useState({});
-  const [timerId, setTimerId] = useState(undefined);
+  const [runningState, setRunningState] = useState<RunningState>({ signs: [] });
+  const [timerId, setTimerId] = useState<
+    ReturnType<typeof setTimeout> | undefined
+  >(undefined);
   const [autoAdvance, setAutoAdvance] = useState(true);
 
   const state = practiceMode.state;
   ImageShim();
 
   const goToSign = () => {
-    const sign = runningState?.selectedSign;
+    const sign = runningState.selectedSign;
     if (sign) {
       Speech.stop();
       setAutoAdvance(false);
@@ -60,11 +73,13 @@ export default function PracticeMode() {
   };
 
   const logoImage =
-    runningState === undefined || runningState.selectedSign === undefined
+    runningState.selectedSign?.icon === undefined
       ? undefined
       : Image.resolveAssetSource(runningState.selectedSign.icon);
   const logoImageRatio =
-    logoImage === undefined ? 1 : logoImage.height / logoImage.width;
+    logoImage?.height && logoImage?.width
+      ? logoImage.height / logoImage.width
+      : 1;
 
   const portrait = window.width <= window.height;
   const width = portrait
@@ -116,58 +131,26 @@ export default function PracticeMode() {
   });
 
   // TODO update this to add Intermediate
-  const signFilter = (sign) => {
-    if (noviceChecked && sign.category.indexOf("Novice") !== -1) {
+  const signFilter = (sign: Sign): boolean => {
+    const categories = sign.category ?? [];
+    if (noviceChecked && categories.indexOf("Novice") !== -1) {
       return true;
     }
-    if (advancedChecked && sign.category.indexOf("Advanced") !== -1) {
+    if (advancedChecked && categories.indexOf("Advanced") !== -1) {
       return true;
     }
-    if (excellentChecked && sign.category.indexOf("Excellent") !== -1) {
+    if (excellentChecked && categories.indexOf("Excellent") !== -1) {
       return true;
     }
-    const f = (favSign) => sign.name === favSign;
+    const f = (favSign: string) => sign.name === favSign;
     if (favChecked && favourites.find(f) !== undefined) {
       return true;
     }
     return false;
   };
 
-  const electNextSign = (signs, currentSign) => {
-    let winningSign = undefined;
-    if (currentSign && !_.isEmpty(currentSign.practiceNextRestriction)) {
-      const candidates = currentSign.practiceNextRestriction;
-      const signID = getRandomElement(candidates);
-      winningSign = signs.find((x) => x.name === signID);
-    } else {
-      let found = false;
-      let attempts = 0;
-      while (!found) {
-        attempts += 1;
-        if (attempts > 20) {
-          winningSign = getRandomElement(signs);
-          break;
-        } else {
-          const candidateSign = getRandomElement(signs);
-          if (!candidateSign.excludeFromPractice) {
-            if (currentSign) {
-              if (
-                _.isEmpty(candidateSign.practiceOnlyAfter) ||
-                currentSign.name in candidateSign.practiceOnlyAfter
-              ) {
-                winningSign = candidateSign;
-                found = true;
-              }
-            } else {
-              if (_.isEmpty(candidateSign.practiceOnlyAfter)) {
-                winningSign = candidateSign;
-                found = true;
-              }
-            }
-          }
-        }
-      }
-    }
+  const electNextSign = (signs: Sign[], currentSign: Sign | undefined) => {
+    const winningSign = selectNextPracticeSign(signs, currentSign);
 
     setRunningState({
       signs,
@@ -205,13 +188,21 @@ export default function PracticeMode() {
     }
   };
 
+  const getPracticeSigns = () =>
+    SignsDB.Signs.filter((s) => signFilter(s) && !s.excludeFromPractice);
+
   const canStartPractice = () => {
-    return noviceChecked || advancedChecked || excellentChecked || favChecked;
+    const hasLevelSelected =
+      noviceChecked || advancedChecked || excellentChecked || favChecked;
+    if (!hasLevelSelected) {
+      return false;
+    }
+    return getPracticeSigns().some((s) => _.isEmpty(s.practiceOnlyAfter));
   };
 
   const startPractice = () => {
     if (canStartPractice()) {
-      const signs = SignsDB.Signs.filter(signFilter);
+      const signs = getPracticeSigns();
       dispatch(setPracticeMode({ ...practiceMode, state: running }));
       electNextSign(signs, undefined);
     }
@@ -232,7 +223,6 @@ export default function PracticeMode() {
             <Switch
               key={"audioSwitch"}
               style={styles.configSwitch}
-              label="Audio"
               value={isAudioOn}
               onValueChange={setIsAudioOn}
             />
@@ -347,7 +337,7 @@ export default function PracticeMode() {
           </Text>
         </>
       )}
-      {state === running && (
+      {state === running && runningState.selectedSign && (
         <View style={{ flex: 1 }}>
           <Text style={styles.selectedSignText}>
             {runningState.selectedSign.title}
@@ -355,7 +345,7 @@ export default function PracticeMode() {
 
           {autoAdvance && (
             <PracticeProgressBar
-              key={runningState?.selectedSign?.title ?? "default"}
+              key={runningState.selectedSign.title ?? "default"}
               seconds={seconds}
               onComplete={electSign}
             />
@@ -392,7 +382,9 @@ export default function PracticeMode() {
           </Button>
         </View>
       )}
-      {state === viewSign && <SignDetail sign={runningState.selectedSign} />}
+      {state === viewSign && runningState.selectedSign && (
+        <SignDetail sign={runningState.selectedSign} />
+      )}
     </ScrollView>
   );
 }

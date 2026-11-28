@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { Appbar, Menu } from "react-native-paper";
+import { Pressable, StyleSheet } from "react-native";
+import { Appbar, Menu, Portal } from "react-native-paper";
 import SignsDB from "../data/SignDb";
-import { useDispatch, useSelector } from "react-redux";
+import { useAppDispatch, useAppSelector } from "../redux/hooks";
 import {
   setPracticeMode,
   setSelectedLevel,
@@ -10,8 +11,8 @@ import {
 import { setupState } from "./PracticeMode";
 
 export default function AppHeaderMenu() {
-  const { favourites } = useSelector((state: any) => state.favourites);
-  const dispatch = useDispatch();
+  const { favourites } = useAppSelector((state) => state.favourites);
+  const dispatch = useAppDispatch();
 
   const [visible, setVisible] = useState(false);
   const openMenu = () => {
@@ -22,6 +23,7 @@ export default function AppHeaderMenu() {
   const showFavSigns = () => {
     const favLevel = {
       name: "My Saved Signs",
+      type: "normal" as const,
       isfavourites: true,
       signs: SignsDB.Signs.filter((s) => favourites.includes(s.name)),
     };
@@ -36,23 +38,33 @@ export default function AppHeaderMenu() {
     setVisible(false);
   };
   return (
-    <Menu
-      key={String(visible)}
-      style={{ zIndex: 1000 }}
-      visible={visible}
-      onDismiss={closeMenu}
-      anchor={<Appbar.Action icon="dots-vertical" onPress={openMenu} />}
-    >
-      <Menu.Item
-        onPress={showFavSigns}
-        title="My Saved Signs"
-        leadingIcon="star"
-      />
-      <Menu.Item
-        onPress={showPracticeMode}
-        title="Practice Time"
-        leadingIcon="motion-play-outline"
-      />
-    </Menu>
+    <>
+      {visible && (
+        <Portal>
+          <Pressable
+            style={[StyleSheet.absoluteFill, { width: "100%", height: "100%" }]}
+            onPress={closeMenu}
+          />
+        </Portal>
+      )}
+      <Menu
+        key={String(visible)}
+        style={{ zIndex: 1000 }}
+        visible={visible}
+        onDismiss={closeMenu}
+        anchor={<Appbar.Action icon="dots-vertical" onPress={openMenu} />}
+      >
+        <Menu.Item
+          onPress={showFavSigns}
+          title="My Saved Signs"
+          leadingIcon="star"
+        />
+        <Menu.Item
+          onPress={showPracticeMode}
+          title="Practice Time"
+          leadingIcon="motion-play-outline"
+        />
+      </Menu>
+    </>
   );
 }

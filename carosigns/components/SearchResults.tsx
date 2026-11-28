@@ -1,23 +1,27 @@
+import React from "react";
 import { View, Text, ScrollView } from "react-native";
-import React, { useDispatch, useSelector } from "react-redux";
+import { Button } from "react-native-paper";
 import SignsDB from "../data/SignDb";
 import SignDetail from "./SignDetail";
-import { Button } from "react-native-paper";
 import { setSearchSelectedSign } from "../redux/appSlice";
+import { useAppDispatch, useAppSelector } from "../redux/hooks";
+import { Sign } from "../types/Sign";
 
 export default function SearchResults() {
-  const { searchText, searchSelectedSign } = useSelector((state) => state.app);
+  const { searchText, searchSelectedSign } = useAppSelector(
+    (state) => state.app
+  );
   const searchActive = !(searchText === undefined || searchText === "");
   const queryLower = searchActive ? searchText.toLowerCase() : "";
-  const selectedSigns = !searchActive
-    ? undefined
+  const selectedSigns: Sign[] = !searchActive
+    ? []
     : SignsDB.Signs.filter(
         (x) =>
           x.name.toLowerCase().includes(queryLower) ||
           (x.title !== undefined && x.title.toLowerCase().includes(queryLower))
       );
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
   return (
     <ScrollView>
       {selectedSigns.length === 0 && <Text>No results found.</Text>}

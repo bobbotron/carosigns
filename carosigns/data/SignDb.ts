@@ -45,7 +45,7 @@ const createLevel = (l: Level) => {
     name: l.name,
     type: l.type,
     icon: l.icon,
-    signs: Signs.filter((s) => s.category.indexOf(l.name) !== -1),
+    signs: Signs.filter((s) => (s.category ?? []).indexOf(l.name) !== -1),
   };
 };
 
