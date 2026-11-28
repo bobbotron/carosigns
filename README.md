@@ -34,4 +34,4 @@ npx eas build -p android
 
 ## Node version
 
-This project expects to be run with node `22.22.0`.
+This project expects to be run with node `24.11.0` or higher.
